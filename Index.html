@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Manajemen Sertifikasi PHPL — Kiara Payung (Filicium decipiens)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECE7D9;
+    --paper-deep:#E1DACB;
+    --ink:#2C2A22;
+    --forest:#2E4634;
+    --forest-deep:#1E2F23;
+    --bark:#B98B3E;
+    --bark-soft:#D8B97C;
+    --sage:#8B9B7E;
+    --clay:#B5503B;
+    --line:#C9C0AC;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'IBM Plex Sans', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{ display:flex; min-height:100vh; }
+
+  /* ---------- SIDEBAR ---------- */
+  .spine{
+    width:235px; flex-shrink:0;
+    background:var(--forest-deep);
+    color:var(--paper);
+    display:flex; flex-direction:column;
+    padding:28px 0;
+  }
+  .spine-head{ padding:0 22px 22px; border-bottom:1px solid rgba(255,255,255,0.12); }
+  .spine-head .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.14em;
+    color:var(--bark-soft); text-transform:uppercase;
+  }
+  .spine-head h1{
+    font-family:'Fraunces', serif; font-weight:600; font-size:24px; line-height:1.18;
+    margin-top:6px;
+  }
+  .spine-head .latin{ font-style:italic; font-size:13px; color:#C7CDC4; margin-top:2px; }
+  .spine-head p{ font-size:12px; color:#C7CDC4; margin-top:10px; line-height:1.5; }
+
+  nav{ margin-top:18px; display:flex; flex-direction:column; }
+  .tab{
+    text-align:left; background:none; border:none; cursor:pointer;
+    color:#C7CDC4; font-family:'IBM Plex Sans', sans-serif; font-size:14px;
+    padding:13px 22px; display:flex; align-items:center; gap:10px;
+    border-left:3px solid transparent; transition:.15s;
+  }
+  .tab .num{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--bark-soft); }
+  .tab:hover{ background:rgba(255,255,255,0.05); color:#fff; }
+  .tab.active{ background:rgba(255,255,255,0.07); color:#fff; border-left-color:var(--bark); font-weight:500; }
+
+  .spine-foot{ margin-top:auto; padding:18px 22px 0; font-size:11px; color:#8A9489; line-height:1.7; }
+  .spine-foot b{ color:#C7CDC4; }
+
+  /* ---------- MAIN ---------- */
+  main{ flex:1; padding:36px 44px; max-width:1080px; }
+  .view{ display:none; animation:fade .25s ease; }
+  .view.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  h2.title{
+    font-family:'Fraunces', serif; font-weight:600; font-size:30px;
+    color:var(--forest-deep); margin-bottom:4px;
+  }
+  .subtitle{ font-size:13.5px; color:#665F4F; margin-bottom:28px; max-width:640px; line-height:1.6; }
+
+  /* ---------- COVER ---------- */
+  .cover{
+    background:#fff; border:1px solid var(--line); border-radius:8px;
+    padding:42px 40px; position:relative; overflow:hidden;
+  }
+  .cover::before{
+    content:""; position:absolute; right:-60px; top:-60px; width:220px; height:220px;
+    border-radius:50%; border:14px solid var(--paper-deep);
+  }
+  .cover::after{
+    content:""; position:absolute; right:-10px; top:-10px; width:120px; height:120px;
+    border-radius:50%; border:14px solid var(--bark-soft); opacity:.6;
+  }
+  .cover .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; letter-spacing:.16em;
+    color:var(--bark); text-transform:uppercase; position:relative; z-index:1;
+  }
+  .cover h1{
+    font-family:'Fraunces', serif; font-weight:600; font-size:32px; line-height:1.25;
+    color:var(--forest-deep); margin:10px 0 4px; max-width:560px; position:relative; z-index:1;
+  }
+  .cover .latin{ font-style:italic; color:#8A8268; font-size:16px; position:relative; z-index:1;}
+  .cover-meta{
+    display:grid; grid-template-columns:140px 1fr; gap:8px 18px; margin-top:28px;
+    font-size:14px; max-width:480px; position:relative; z-index:1;
+  }
+  .cover-meta .k{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#8A8268; align-self:center; }
+  .cover-meta .v{ font-weight:500; }
+  .cover hr{ border:none; border-top:1px solid var(--line); margin:28px 0; }
+  .cover .lead{ font-size:14px; line-height:1.75; color:#4A4536; max-width:640px; position:relative; z-index:1; }
+
+  /* ---------- DASHBOARD ---------- */
+  .ring-wrap{ display:flex; gap:40px; align-items:center; flex-wrap:wrap; margin-bottom:32px; }
+  .ring-score{ text-align:center; }
+  .ring-score .big{ font-family:'Fraunces', serif; font-size:54px; font-weight:600; color:var(--forest-deep); }
+  .ring-score .lbl{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.12em; color:#8A8268; text-transform:uppercase; }
+
+  .legend{ display:flex; flex-direction:column; gap:9px; font-size:13px; }
+  .legend .row{ display:flex; align-items:center; gap:10px; }
+  .legend .swatch{ width:12px; height:12px; border-radius:2px; flex-shrink:0; }
+  .legend .pct{ font-family:'IBM Plex Mono', monospace; margin-left:auto; color:#665F4F; }
+
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:14px; margin-bottom:8px; }
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:6px;
+    padding:16px 18px; cursor:pointer; transition:.15s;
+  }
+  .card:hover{ border-color:var(--bark); transform:translateY(-2px); }
+  .card .ctitle{ font-size:12.5px; color:#665F4F; margin-bottom:6px; }
+  .card .cval{ font-family:'Fraunces', serif; font-size:24px; font-weight:600; color:var(--forest-deep); }
+  .card .bar{ height:5px; border-radius:3px; background:var(--paper-deep); margin-top:10px; overflow:hidden; }
+  .card .bar i{ display:block; height:100%; background:var(--forest); }
+
+  /* ---------- CHECKLIST ---------- */
+  .crit{
+    background:#fff; border:1px solid var(--line); border-radius:6px;
+    padding:14px 16px; margin-bottom:10px; display:flex; gap:14px; align-items:flex-start;
+  }
+  .crit input[type=checkbox]{
+    width:19px; height:19px; margin-top:2px; accent-color:var(--forest); cursor:pointer; flex-shrink:0;
+  }
+  .crit .body{ flex:1; }
+  .crit .ctext{ font-size:14px; line-height:1.5; }
+  .crit.done .ctext{ color:#7A7461; text-decoration:line-through; }
+  .crit textarea{
+    width:100%; margin-top:8px; border:1px solid var(--line); border-radius:4px;
+    background:var(--paper); font-family:'IBM Plex Sans', sans-serif; font-size:12.5px;
+    padding:7px 9px; resize:vertical; min-height:34px; color:var(--ink);
+  }
+  .crit .tag{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.06em;
+    background:var(--paper-deep); color:#665F4F; padding:2px 7px; border-radius:3px; flex-shrink:0;
+  }
+
+  /* ---------- CAR TRACKER ---------- */
+  .car-form{
+    background:#fff; border:1px solid var(--line); border-radius:6px;
+    padding:18px; margin-bottom:24px; display:grid; grid-template-columns:1fr 1fr; gap:12px;
+  }
+  .car-form .full{ grid-column:1/-1; }
+  .car-form label{ font-size:11.5px; color:#665F4F; display:block; margin-bottom:4px; font-family:'IBM Plex Mono', monospace; letter-spacing:.05em; text-transform:uppercase;}
+  .car-form input, .car-form select, .car-form textarea{
+    width:100%; border:1px solid var(--line); border-radius:4px; padding:8px 10px;
+    font-family:'IBM Plex Sans', sans-serif; font-size:13.5px; background:var(--paper); color:var(--ink);
+  }
+  .car-form textarea{ resize:vertical; min-height:50px; }
+  .btn{
+    background:var(--forest); color:#fff; border:none; border-radius:4px;
+    padding:10px 20px; font-size:13.5px; font-weight:500; cursor:pointer; transition:.15s;
+    font-family:'IBM Plex Sans', sans-serif;
+  }
+  .btn:hover{ background:var(--forest-deep); }
+
+  table{ width:100%; border-collapse:collapse; background:#fff; border-radius:6px; overflow:hidden; border:1px solid var(--line); }
+  th,td{ text-align:left; padding:10px 12px; font-size:13px; border-bottom:1px solid var(--line); }
+  th{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:#665F4F; background:var(--paper-deep); }
+  tr:last-child td{ border-bottom:none; }
+  .badge{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; padding:2px 8px; border-radius:10px; color:#fff;
+    display:inline-block;
+  }
+  .badge.mayor{ background:var(--clay); }
+  .badge.minor{ background:var(--bark); }
+  .badge.open{ background:#9A9384; }
+  .badge.closed{ background:var(--forest); }
+  .stbtn{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; background:none; border:1px solid var(--line);
+    border-radius:4px; padding:4px 8px; cursor:pointer; color:#665F4F;
+  }
+  .stbtn:hover{ border-color:var(--forest); color:var(--forest); }
+  .empty{ font-size:13px; color:#8A8268; text-align:center; padding:24px; }
+
+  @media(max-width:760px){
+    .app{ flex-direction:column; }
+    .spine{ width:100%; flex-direction:row; flex-wrap:wrap; padding:18px; }
+    .spine-head{ width:100%; border-bottom:none; padding-bottom:10px;}
+    nav{ flex-direction:row; flex-wrap:wrap; margin-top:8px; }
+    .tab{ border-left:none; border-bottom:3px solid transparent; padding:8px 12px; }
+    .tab.active{ border-left:none; border-bottom-color:var(--bark); }
+    .spine-foot{ display:none; }
+    main{ padding:24px 18px; }
+    .car-form{ grid-template-columns:1fr; }
+    .cover{ padding:28px 22px; }
+    .cover-meta{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="spine">
+    <div class="spine-head">
+      <div class="eyebrow">Sistem Manajemen Sertifikasi PHPL</div>
+      <h1>Kiara Payung</h1>
+      <div class="latin">Filicium decipiens</div>
+      <p>Buku kerja kesiapan sertifikasi Pengelolaan Hutan Produksi Lestari (PHPL) untuk unit pengelolaan kayu Kiara Payung.</p>
+    </div>
+    <nav id="nav"></nav>
+    <div class="spine-foot">
+      <b>Tugas UAS Take Home</b><br>
+      Mata Kuliah Sertifikasi Hutan<br>
+      Nama: Fadhillah Imtinan Septiarni<br>
+      NIM: 2410611220120
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- COVER -->
+    <section class="view active" data-view="cover">
+      <div class="cover">
+        <div class="eyebrow">Tugas UAS Take Home — Sertifikasi Hutan</div>
+        <h1>Sistem Manajemen Sederhana Pengelolaan Kayu Kiara Payung untuk Sertifikasi PHPL</h1>
+        <div class="latin">Filicium decipiens</div>
+
+        <div class="cover-meta">
+          <div class="k">Nama</div><div class="v">Fadhillah Imtinan Septiarni</div>
+          <div class="k">NIM</div><div class="v">2410611220120</div>
+          <div class="k">Tanggal</div><div class="v">12 Juni 2026</div>
+          <div class="k">Skema</div><div class="v">Pengelolaan Hutan Produksi Lestari (PHPL) &amp; Verifikasi Legalitas Kayu (VLK)</div>
+        </div>
+
+        <hr>
+
+        <p class="lead">
+          Kiara Payung (<i>Filicium decipiens</i>) adalah jenis pohon yang banyak ditanam sebagai tegakan peneduh dan penghasil kayu serbaguna. Dalam tugas ini, jenis tersebut diposisikan sebagai komoditas pada Unit Manajemen Hutan yang sedang menyiapkan sertifikasi PHPL.
+          Sistem di bawah membantu unit manajemen memantau kesiapan pada empat aspek penilaian PHPL — Prasyarat, Produksi, Ekologi, dan Sosial — serta komponen Legalitas Kayu (VLK), sekaligus mencatat temuan audit dan tindak lanjut perbaikannya (CAR).
+          Gunakan menu di sebelah kiri untuk membuka setiap aspek, menandai kriteria yang sudah terpenuhi, dan menambahkan catatan bukti pendukung.
+        </p>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="view" data-view="dashboard">
+      <h2 class="title">Ringkasan Kesiapan Sertifikasi</h2>
+      <p class="subtitle">Lingkaran di bawah menggambarkan kemajuan setiap aspek penilaian seperti lingkaran tahun pada batang kayu Kiara Payung — setiap cincin mewakili satu aspek PHPL/VLK, makin penuh cincinnya, makin siap unit manajemen pada aspek tersebut.</p>
+
+      <div class="ring-wrap">
+        <svg id="ringSvg" width="220" height="220" viewBox="0 0 220 220"></svg>
+        <div class="ring-score">
+          <div class="big" id="overallScore">0%</div>
+          <div class="lbl">Skor Kesiapan Keseluruhan</div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="cards" id="aspectCards"></div>
+    </section>
+
+    <!-- ASPECT VIEWS -->
+    <section class="view" data-view="prasyarat">
+      <h2 class="title">Aspek Prasyarat &amp; Legalitas</h2>
+      <p class="subtitle">Kelembagaan, perizinan, dan tata batas areal kerja unit pengelolaan Kiara Payung sebagai dasar legal pengelolaan hutan.</p>
+      <div id="list-prasyarat"></div>
+    </section>
+
+    <section class="view" data-view="produksi">
+      <h2 class="title">Aspek Produksi</h2>
+      <p class="subtitle">Penataan areal kerja, realisasi panen kayu Kiara Payung, dan penerapan teknik silvikultur ramah lingkungan.</p>
+      <div id="list-produksi"></div>
+    </section>
+
+    <section class="view" data-view="ekologi">
+      <h2 class="title">Aspek Ekologi</h2>
+      <p class="subtitle">Perlindungan kawasan lindung, keanekaragaman hayati, dan pengelolaan dampak lingkungan di sekitar tegakan Kiara Payung.</p>
+      <div id="list-ekologi"></div>
+    </section>
+
+    <section class="view" data-view="sosial">
+      <h2 class="title">Aspek Sosial</h2>
+      <p class="subtitle">Hak-hak masyarakat sekitar hutan, kemitraan, penyelesaian konflik, dan hak normatif tenaga kerja.</p>
+      <div id="list-sosial"></div>
+    </section>
+
+    <section class="view" data-view="vlk">
+      <h2 class="title">Verifikasi Legalitas Kayu (VLK)</h2>
+      <p class="subtitle">Ketertelusuran kayu Kiara Payung dari tunggak hingga produk olahan, serta kepatuhan administrasi penatausahaan hasil hutan.</p>
+      <div id="list-vlk"></div>
+    </section>
+
+    <!-- CAR TRACKER -->
+    <section class="view" data-view="car">
+      <h2 class="title">Pelacak Temuan &amp; CAR</h2>
+      <p class="subtitle">Catat temuan ketidaksesuaian (non-conformity) dari audit, beserta Corrective Action Request (CAR), tenggat, dan status penyelesaiannya.</p>
+
+      <form class="car-form" id="carForm">
+        <div>
+          <label>Aspek Terkait</label>
+          <select id="carAspect">
+            <option>Prasyarat</option>
+            <option>Produksi</option>
+            <option>Ekologi</option>
+            <option>Sosial</option>
+            <option>VLK</option>
+          </select>
+        </div>
+        <div>
+          <label>Kategori Temuan</label>
+          <select id="carCategory">
+            <option value="mayor">Mayor</option>
+            <option value="minor">Minor</option>
+          </select>
+        </div>
+        <div class="full">
+          <label>Uraian Temuan</label>
+          <textarea id="carDesc" placeholder="Contoh: Belum ditemukan dokumen identifikasi flora dilindungi di blok tegakan Kiara Payung petak A"></textarea>
+        </div>
+        <div class="full">
+          <label>Tindakan Korektif yang Direncanakan</label>
+          <textarea id="carAction" placeholder="Contoh: Melakukan survei flora dilindungi bersama tenaga teknis paling lambat..."></textarea>
+        </div>
+        <div>
+          <label>Tenggat Perbaikan</label>
+          <input type="date" id="carDeadline">
+        </div>
+        <div style="align-self:end;">
+          <button type="submit" class="btn">Tambah Temuan</button>
+        </div>
+      </form>
+
+      <table id="carTable">
+        <thead>
+          <tr><th>No</th><th>Aspek</th><th>Kategori</th><th>Uraian</th><th>Tenggat</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="carBody"></tbody>
+      </table>
+      <div class="empty" id="carEmpty" style="display:none;">Belum ada temuan yang dicatat. Tambahkan temuan audit di atas.</div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const ASPECTS = {
+  prasyarat: { label:"Prasyarat & Legalitas", color:"#2E4634", target:"list-prasyarat", items:[
+    "Izin Usaha Pemanfaatan Hasil Hutan Kayu (IUPHHK) untuk areal tegakan Kiara Payung sah dan masih berlaku",
+    "Rencana Kerja Usaha (RKU) dan Rencana Kerja Tahunan (RKT) telah disahkan",
+    "Tata batas areal kerja jelas di lapangan dan tidak ada konflik batas",
+    "Tenaga teknis bersertifikat (Ganis PHPL) tersedia sesuai kebutuhan",
+    "Visi, misi, dan tujuan pengelolaan lestari Kiara Payung ditetapkan dan disosialisasikan",
+  ]},
+  produksi: { label:"Produksi", color:"#B98B3E", target:"list-produksi", items:[
+    "Penataan areal kerja sesuai fungsi (blok tebangan, blok tanaman Kiara Payung, kawasan lindung)",
+    "Realisasi produksi kayu Kiara Payung tahun berjalan sesuai dengan rencana RKT",
+    "Penerapan teknik pemanenan ramah lingkungan (Reduced Impact Logging)",
+    "Tingkat kerusakan tegakan tinggal akibat pemanenan terkendali",
+    "Petak ukur permanen (PSP) untuk pengukuran riap tegakan Kiara Payung terpelihara",
+  ]},
+  ekologi: { label:"Ekologi", color:"#8B9B7E", target:"list-ekologi", items:[
+    "Kawasan lindung (sempadan sungai, KPPN, dll) di sekitar tegakan Kiara Payung dikelola sesuai peruntukannya",
+    "Identifikasi flora dan fauna dilindungi serta tindakan perlindungannya tersedia",
+    "Pengelolaan dan pemantauan dampak lingkungan (air, tanah, erosi) dilaksanakan",
+    "Sistem pencegahan dan penanggulangan kebakaran hutan tersedia dan berfungsi",
+    "Pemantauan keanekaragaman hayati di sekitar tegakan Kiara Payung dilakukan secara berkala",
+  ]},
+  sosial: { label:"Sosial", color:"#B5503B", target:"list-sosial", items:[
+    "Hak-hak masyarakat adat dan lokal di sekitar areal diidentifikasi dan diakui",
+    "Persetujuan atas dasar informasi awal tanpa paksaan (PADIATAPA/FPIC) diterapkan",
+    "Program kemitraan dan pemberdayaan masyarakat sekitar areal Kiara Payung berjalan",
+    "Mekanisme penyelesaian konflik sosial terdokumentasi dan berfungsi",
+    "Hak normatif tenaga kerja (K3, upah, kebebasan berserikat) terpenuhi",
+  ]},
+  vlk: { label:"Legalitas Kayu (VLK)", color:"#D8B97C", target:"list-vlk", items:[
+    "Dokumen LHP dan SKSHHK untuk kayu Kiara Payung lengkap dan sesuai realisasi produksi",
+    "Sistem ketertelusuran (Chain of Custody) bahan baku hingga produk berjalan",
+    "Pembayaran PSDH/DR dan PNBP sesuai dengan realisasi penebangan",
+    "Pemenuhan standar K3 dan pengelolaan lingkungan di unit pengolahan",
+    "Dokumen V-Legal diterbitkan untuk produk Kiara Payung yang akan diekspor",
+  ]},
+};
+
+/* in-memory state */
+const state = {};
+Object.keys(ASPECTS).forEach(key=>{
+  state[key] = ASPECTS[key].items.map(()=>({done:false, note:""}));
+});
+let cars = [];
+let carSeq = 1;
+
+/* ---------------- NAV ---------------- */
+const views = [
+  {id:"cover", num:"00", label:"Sampul Tugas"},
+  {id:"dashboard", num:"01", label:"Ringkasan"},
+  {id:"prasyarat", num:"02", label:"Prasyarat & Legalitas"},
+  {id:"produksi",  num:"03", label:"Produksi"},
+  {id:"ekologi",   num:"04", label:"Ekologi"},
+  {id:"sosial",    num:"05", label:"Sosial"},
+  {id:"vlk",       num:"06", label:"Legalitas Kayu (VLK)"},
+  {id:"car",       num:"07", label:"Temuan & CAR"},
+];
+const nav = document.getElementById("nav");
+views.forEach(v=>{
+  const b = document.createElement("button");
+  b.className = "tab" + (v.id==="cover" ? " active" : "");
+  b.dataset.view = v.id;
+  b.innerHTML = `<span class="num">${v.num}</span> ${v.label}`;
+  b.addEventListener("click", ()=>switchView(v.id));
+  nav.appendChild(b);
+});
+function switchView(id){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.view===id));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.dataset.view===id));
+  if(id==="dashboard") renderDashboard();
+}
+
+/* ---------------- CHECKLISTS ---------------- */
+function renderChecklists(){
+  Object.entries(ASPECTS).forEach(([key, aspect])=>{
+    const container = document.getElementById(aspect.target);
+    container.innerHTML = "";
+    aspect.items.forEach((text, i)=>{
+      const row = state[key][i];
+      const div = document.createElement("div");
+      div.className = "crit" + (row.done ? " done" : "");
+      div.innerHTML = `
+        <input type="checkbox" ${row.done ? "checked":""} data-key="${key}" data-i="${i}">
+        <div class="body">
+          <div class="ctext">${text}</div>
+          <textarea placeholder="Catatan bukti / dokumen pendukung..." data-key="${key}" data-i="${i}">${row.note}</textarea>
+        </div>
+        <div class="tag">${key.toUpperCase()}-${String(i+1).padStart(2,"0")}</div>
+      `;
+      container.appendChild(div);
+    });
+  });
+
+  document.querySelector("main").addEventListener("change", handleChecklistChange);
+  document.querySelector("main").addEventListener("input", handleChecklistInput);
+}
+
+function handleChecklistChange(e){
+  if(e.target.matches('input[type="checkbox"]')){
+    const {key,i} = e.target.dataset;
+    state[key][i].done = e.target.checked;
+    e.target.closest(".crit").classList.toggle("done", e.target.checked);
+    renderDashboard();
+  }
+}
+function handleChecklistInput(e){
+  if(e.target.matches("textarea") && e.target.dataset.key){
+    const {key,i} = e.target.dataset;
+    state[key][i].note = e.target.value;
+  }
+}
+
+/* ---------------- DASHBOARD ---------------- */
+function pctOf(key){
+  const items = state[key];
+  const done = items.filter(r=>r.done).length;
+  return Math.round((done/items.length)*100);
+}
+function renderDashboard(){
+  const keys = Object.keys(ASPECTS);
+  const pcts = keys.map(pctOf);
+  const overall = Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length);
+  document.getElementById("overallScore").textContent = overall + "%";
+
+  /* rings */
+  const svg = document.getElementById("ringSvg");
+  const cx=110, cy=110, baseR=100, gap=15.5, sw=11;
+  let html = "";
+  keys.forEach((key,i)=>{
+    const r = baseR - i*gap;
+    const c = 2*Math.PI*r;
+    const pct = pcts[i];
+    const dash = c*(pct/100);
+    html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#DDD6C5" stroke-width="${sw}"/>`;
+    html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${ASPECTS[key].color}" stroke-width="${sw}"
+              stroke-dasharray="${dash} ${c-dash}" stroke-linecap="round"
+              transform="rotate(-90 ${cx} ${cy})" />`;
+  });
+  svg.innerHTML = html;
+
+  /* legend */
+  const legend = document.getElementById("legend");
+  legend.innerHTML = "";
+  keys.forEach((key,i)=>{
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<span class="swatch" style="background:${ASPECTS[key].color}"></span>
+      ${ASPECTS[key].label} <span class="pct">${pcts[i]}%</span>`;
+    legend.appendChild(row);
+  });
+
+  /* cards */
+  const cards = document.getElementById("aspectCards");
+  cards.innerHTML = "";
+  keys.forEach((key,i)=>{
+    const card = document.createElement("div");
+    card.className = "card";
+    const doneCount = state[key].filter(r=>r.done).length;
+    card.innerHTML = `
+      <div class="ctitle">${ASPECTS[key].label}</div>
+      <div class="cval">${doneCount}/${state[key].length} kriteria</div>
+      <div class="bar"><i style="width:${pcts[i]}%; background:${ASPECTS[key].color}"></i></div>
+    `;
+    card.addEventListener("click", ()=>switchView(key));
+    cards.appendChild(card);
+  });
+}
+
+/* ---------------- CAR TRACKER ---------------- */
+const carForm = document.getElementById("carForm");
+carForm.addEventListener("submit", e=>{
+  e.preventDefault();
+  const desc = document.getElementById("carDesc").value.trim();
+  const action = document.getElementById("carAction").value.trim();
+  if(!desc) return;
+  cars.push({
+    id: carSeq++,
+    aspect: document.getElementById("carAspect").value,
+    category: document.getElementById("carCategory").value,
+    desc, action,
+    deadline: document.getElementById("carDeadline").value,
+    status: "open",
+  });
+  carForm.reset();
+  renderCars();
+});
+
+function renderCars(){
+  const body = document.getElementById("carBody");
+  const empty = document.getElementById("carEmpty");
+  body.innerHTML = "";
+  if(cars.length===0){
+    empty.style.display = "block";
+    document.getElementById("carTable").style.display = "none";
+    return;
+  }
+  empty.style.display = "none";
+  document.getElementById("carTable").style.display = "table";
+
+  cars.forEach(c=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>CAR-${String(c.id).padStart(3,"0")}</td>
+      <td>${c.aspect}</td>
+      <td><span class="badge ${c.category}">${c.category}</span></td>
+      <td>${c.desc}${c.action ? `<br><span style="color:#8A8268; font-size:11.5px;">Tindak lanjut: ${c.action}</span>`:""}</td>
+      <td>${c.deadline || "—"}</td>
+      <td><span class="badge ${c.status}">${c.status==="open"?"Terbuka":"Selesai"}</span></td>
+      <td><button class="stbtn" data-id="${c.id}">${c.status==="open"?"Tandai selesai":"Buka kembali"}</button></td>
+    `;
+    body.appendChild(tr);
+  });
+
+  body.querySelectorAll(".stbtn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const c = cars.find(x=>x.id===Number(btn.dataset.id));
+      c.status = c.status==="open" ? "closed" : "open";
+      renderCars();
+    });
+  });
+}
+
+/* ---------------- INIT ---------------- */
+renderChecklists();
+renderDashboard();
+renderCars();
+</script>
+</body>
+</html>
